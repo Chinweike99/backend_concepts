@@ -1,0 +1,114 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboards
+  namespace: monitoring
+data:
+  api-monitoring.json: |
+    {
+      "title": "API Monitoring Dashboard",
+      "uid": "api-monitoring-k8s",
+      "tags": ["api", "prometheus", "go"],
+      "timezone": "browser",
+      "schemaVersion": 27,
+      "version": 1,
+      "refresh": "30s",
+      "panels": [
+        {
+          "id": 1,
+          "title": "Request Rate (per second)",
+          "type": "timeseries",
+          "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+          "targets": [
+            {
+              "expr": "sum(rate(http_requests_total[5m])) by (endpoint)",
+              "legendFormat": "{{endpoint}}",
+              "interval": ""
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "reqps",
+              "custom": {
+                "lineInterpolation": "smooth"
+              }
+            }
+          }
+        },
+        {
+          "id": 2,
+          "title": "Error Rate (%)",
+          "type": "timeseries",
+          "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+          "targets": [
+            {
+              "expr": "sum(rate(http_requests_total{status=~\"4..|5..\"}[5m])) / sum(rate(http_requests_total[5m])) * 100",
+              "legendFormat": "Error Rate",
+              "interval": ""
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {"color": "green", "value": null},
+                  {"color": "yellow", "value": 5},
+                  {"color": "red", "value": 10}
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": 3,
+          "title": "Active Requests",
+          "type": "stat",
+          "gridPos": {"h": 4, "w": 4, "x": 0, "y": 8},
+          "targets": [
+            {
+              "expr": "active_requests",
+              "legendFormat": "Active Requests",
+              "interval": ""
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none"
+            }
+          }
+        },
+        {
+          "id": 4,
+          "title": "Latency Percentiles (seconds)",
+          "type": "timeseries",
+          "gridPos": {"h": 8, "w": 12, "x": 8, "y": 8},
+          "targets": [
+            {
+              "expr": "histogram_quantile(0.50, sum(rate(http_request_duration_bucket[5m])) by (le))",
+              "legendFormat": "p50",
+              "interval": ""
+            },
+            {
+              "expr": "histogram_quantile(0.95, sum(rate(http_request_duration_bucket[5m])) by (le))",
+              "legendFormat": "p95",
+              "interval": ""
+            },
+            {
+              "expr": "histogram_quantile(0.99, sum(rate(http_request_duration_bucket[5m])) by (le))",
+              "legendFormat": "p99",
+              "interval": ""
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s"
+            }
+          }
+        }
+      ],
+      "templating": {
+        "list": []
+      }
+    }
