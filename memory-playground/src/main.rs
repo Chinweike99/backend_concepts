@@ -1,5 +1,5 @@
 mod commands;
-mod utils;
+// mod utils;
 
 use std::env;
 
@@ -28,11 +28,11 @@ fn main() {
         "slices" => commands::slices::run(),
         "heap" => commands::heap::run(),
         "vector" => commands::vectors::run(),
-        "clone" => commands::clone::run(),
+        "clone" => commands::cloning::run(),
 
         _ => {
-            printlin!("Unknown command: {command}");
-            printlin!("Run 'cargo run' to see available commands.");
+            println!("Unknown command: {command}");
+            println!("Run 'cargo run' to see available commands.");
         }
     }
 }
